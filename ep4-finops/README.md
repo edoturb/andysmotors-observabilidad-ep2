@@ -25,9 +25,25 @@ en Amazon CloudWatch (EP3: Log Group `/andysmotors/plataformas`, alarma
 4. `pricing-calculator/` → generar las estimaciones A y B en calculator.aws.
 5. `alarma-presupuesto/` → `crear-alarma-sns.sh` (confirmar el correo),
    después `provocar-desvio.sh`, y capturar el estado `ALARM` + el correo.
-6. Con las 5 carpetas con evidencia, redactar el informe Word (9 secciones,
-   ver el instrumento de evaluación) y la presentación ejecutiva (≤ 8
-   láminas).
+6. Con las 5 carpetas con evidencia, completar el informe Word ya redactado
+   en `informe/Informe_EP4_AndysMotors.docx` (9 secciones según el
+   instrumento de evaluación): reemplazar cada bloque "Placeholder de
+   evidencia" por la captura real correspondiente y completar el nombre del
+   estudiante y la fecha de entrega en la portada.
+7. Construir la presentación ejecutiva (≤ 8 láminas) a partir del informe.
+
+## Informe ejecutivo (`informe/`)
+
+`informe/Informe_EP4_AndysMotors.docx`: documento Word con las 9 secciones
+exigidas (Introducción y Estado del Arte, Contexto de la Empresa,
+Instrumentación, Etiquetado y Gobernanza, Análisis Financiero, Proyección y
+Optimización, Monitoreo Activo de Costos, Conclusión, Bibliografía APA) más
+la Declaración de uso de IA al inicio, redactado a partir del contenido de
+las 5 carpetas anteriores. Contiene bloques explícitos de "Placeholder de
+evidencia" en los puntos donde la pauta exige una captura real (HTTP 200,
+gráficos de CloudWatch, Tag Editor, consola de cada servicio, salida de CLI,
+estimaciones de Pricing Calculator, estado ALARM y correo SNS): estos son los
+únicos pendientes para dejar el informe listo para entregar.
 
 ## Declaración de uso de IA (insumo para el informe)
 
