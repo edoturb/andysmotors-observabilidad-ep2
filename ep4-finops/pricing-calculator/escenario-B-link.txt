@@ -1,0 +1,21 @@
+Escenario B (diseno optimizado) - AWS Pricing Calculator
+URL: https://calculator.aws/#/estimate?id=3dfd6869b2bbbfd8dbd2e726d14f8052197ad5e8
+Fecha de la estimacion: 27/11/2026
+Costo mensual (fila "Amazon CloudWatch" correspondiente a Escenario B): 158,28 USD
+
+Nota: este enlace quedo con 2 filas en la misma estimacion (Escenario A y B
+juntos, para comparacion directa) - el total combinado que muestra la pagina
+(2.593,56 USD) es solo la suma automatica de ambas filas y no debe citarse
+como cifra de ningun escenario individual. La fila relevante para el
+Escenario B es la segunda, con costo mensual 158,28 USD.
+
+Desglose (fila Escenario B):
+- Costo de las metricas de CloudWatch (mensual): 8,10 USD
+- Costo de las solicitudes de API de CloudWatch (mensual): 12,96 USD
+- Costo de almacenamiento e incorporacion de CloudWatch Logs (mensual): 136,22 USD
+- Costo de paneles y alarmas de CloudWatch (mensual): 1,00 USD
+
+Nota metodologica: igual que en el Escenario A, estas cifras no incluyen
+descuentos de la capa gratuita (asi lo indica explicitamente la calculadora),
+por lo que son ligeramente mas altas que el calculo manual de escenario-B.md
+(~144,34 USD), que si descontaba los free tiers de dashboards/alarmas/API.
