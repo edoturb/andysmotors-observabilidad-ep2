@@ -34,7 +34,15 @@ echo "==> Cuenta: $ACCOUNT_ID | Region: $REGION"
 # --- Helper: tagea un lote de ARNs con un set de tags dado -------------------
 tag_lote() {
   local tags_json="$1"; shift
-  local arns=("$@")
+  # No usar "local arns=("$@")" a secas: cuando el array de origen esta vacio,
+  # el patron "${ARR[@]:-}" usado en cada llamada (necesario para no romper
+  # con `set -u` si ARR tiene 0 elementos) en realidad SI inyecta un argumento
+  # (una cadena vacia), no cero argumentos. Sin este filtro, ${#arns[@]} daba
+  # 1 en vez de 0 y el script intentaba taggear un ARN vacio contra la API.
+  local arns=()
+  for a in "$@"; do
+    [[ -n "$a" ]] && arns+=("$a")
+  done
 
   if [[ ${#arns[@]} -eq 0 ]]; then
     echo "    (sin recursos de este tipo, se omite)"
@@ -82,11 +90,15 @@ for arn in "${EC2_ARNS[@]:-}"; do
   [[ -z "$rol" || "$rol" == "None" ]] && rol="aplicacion"
 
   case "$rol" in
-    aplicacion)    plataforma="multi-plataforma"; cc="CC-OPERACIONES" ;;
-    borde)         plataforma="borde";            cc="CC-INFRAESTRUCTURA" ;;
-    base-de-datos) plataforma="base-de-datos";    cc="CC-INFRAESTRUCTURA" ;;
-    monitoreo)     plataforma="observabilidad";   cc="CC-OBSERVABILIDAD" ;;
-    *)             plataforma="sin-clasificar";   cc="CC-INFRAESTRUCTURA" ;;
+    aplicacion)     plataforma="multi-plataforma"; cc="CC-OPERACIONES" ;;
+    borde)          plataforma="borde";            cc="CC-INFRAESTRUCTURA" ;;
+    base-de-datos)  plataforma="base-de-datos";    cc="CC-INFRAESTRUCTURA" ;;
+    monitoreo*)     plataforma="observabilidad";   cc="CC-OBSERVABILIDAD" ;;
+    # El patron "monitoreo*" cubre tanto Rol=monitoreo (infra/compute.tf) como
+    # Rol=monitoreo-estudiante (infra/monitoreo_estudiante.tf, Prometheus/Grafana
+    # de la EP2): con un match exacto "monitoreo)" esta ultima caia en el
+    # default "sin-clasificar", perdiendo su CentroDeCostos de observabilidad.
+    *)              plataforma="sin-clasificar";   cc="CC-INFRAESTRUCTURA" ;;
   esac
 
   tags_json=$(jq -n \
@@ -109,8 +121,12 @@ echo "==> [2/5] Log Groups (prefijo /andysmotors o /andys-motors)"
 mapfile -t LOG_ARNS < <(
   aws logs describe-log-groups --region "$REGION" \
     --query "logGroups[?starts_with(logGroupName, '/andysmotors') || starts_with(logGroupName, '/andys-motors')].arn" \
-    --output text | tr '\t' '\n'
+    --output text | tr '\t' '\n' | sed 's/:\*$//'
 )
+# describe-log-groups devuelve el ARN con un sufijo ":*" (formato interno de
+# CloudWatch Logs, usado para IAM). La Resource Groups Tagging API -y el
+# TagResource nativo de Logs- exigen el ARN exacto del log group, sin ese
+# sufijo: con el "*" incluido, tag-resources falla la validacion del ARN.
 
 tags_obs=$(jq -n \
   --arg entorno "$ENTORNO" --arg resp "$RESPONSABLE" \

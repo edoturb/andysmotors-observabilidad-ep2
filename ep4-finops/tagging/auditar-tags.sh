@@ -31,9 +31,19 @@ echo ""
 # nombre para quedarnos solo con los del caso.
 RAW="$(aws resourcegroupstaggingapi get-resources --region "$REGION" --output json)"
 
+# El filtro no puede depender solo del ARN: el ARN de una instancia EC2 es
+# arn:aws:ec2:region:cuenta:instance/i-xxxxx (sin "andys-motors" en ningun
+# lado), a diferencia de Log Groups, topicos SNS, alarmas y dashboards, cuyo
+# ARN si incluye el nombre. Con el filtro original, las instancias EC2 -ya
+# etiquetadas correctamente por aplicar-tags.sh- quedaban excluidas de la
+# auditoria sin ningun aviso. Se agrega una segunda condicion que matchea
+# por el VALOR de la etiqueta Proyecto, cubriendo tambien el caso EC2.
 echo "$RAW" | jq -r '
   .ResourceTagMappingList[]
-  | select(.ResourceARN | test("andysmotors|andys-motors"; "i"))
+  | select(
+      (.ResourceARN | test("andysmotors|andys-motors"; "i"))
+      or ((.Tags // []) | any(.Key == "Proyecto" and (.Value | test("andys-motors"; "i"))))
+    )
   | {arn: .ResourceARN, tags: (.Tags // [] | map({(.Key): .Value}) | add // {})}
 ' | jq -s '.' > /tmp/auditoria_recursos.json 2>/dev/null || echo '[]' > /tmp/auditoria_recursos.json
 
